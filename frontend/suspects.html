@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suspeitos — Interrogatório</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">INTERROGATÓRIO</span>
+      <span class="logo-sub">SISTEMA DE INVESTIGAÇÃO CRIMINAL</span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html"       class="nav-link">Dashboard</a>
+      <a href="suspects.html"    class="nav-link">Suspeitos</a>
+      <a href="evidence.html"    class="nav-link">Evidências</a>
+      <a href="timeline.html"    class="nav-link">Linha do Tempo</a>
+      <a href="conclusion.html"  class="nav-link">Conclusão</a>
+    </nav>
+  </header>
+
+  <main class="page-content">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-eyebrow">ARQUIVO DE SUSPEITOS</div>
+        <h1 class="page-heading">Perfis &amp; Interrogatórios</h1>
+      </div>
+      <div class="page-header-right">
+        <div class="case-id-box">
+          <span class="case-id-label">CASO Nº</span>
+          <span class="case-id-value">2024-0847</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="suspects-list"></div>
+
+    <!-- Estado de erro -->
+    <div id="error-state" style="display:none;" class="error-state">
+      <div class="error-icon">⚠</div>
+      <div class="error-title">Servidor offline</div>
+      <div class="error-msg">Inicie o backend para carregar os suspeitos.<br>
+        <code>uvicorn main:app --reload --port 8000</code>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="status-bar" id="status-bar"></footer>
+</div>
+
+<script src="app.js"></script>
+<script>
+async function loadSuspects() {
+  try {
+    const [suspects, progress] = await Promise.all([
+      getSuspects(),
+      fetchJSON(`${API}/progress`)
+    ]);
+
+    const list = document.getElementById("suspects-list");
+    list.innerHTML = suspects.map((s, i) => {
+      const interrogated = progress.suspects_interrogated.includes(s.id);
+      const initials = s.name.split(" ").map(n => n[0]).join("").slice(0, 2);
+      const num = String(i + 1).padStart(2, "0");
+      return `
+        <div class="suspect-card">
+          <div class="suspect-number">${num}</div>
+
+          <div class="suspect-avatar-col">
+            <div class="suspect-avatar">${initials}</div>
+            ${interrogated ? '<div class="suspect-status interrogated">INTERROGADO</div>' : '<div class="suspect-status pending">PENDENTE</div>'}
+          </div>
+
+          <div class="suspect-body">
+            <div class="suspect-header-row">
+              <h2 class="suspect-name">${s.name}</h2>
+              <span class="suspect-job">${s.job} · ${s.age} anos</span>
+            </div>
+
+            <div class="suspect-relation">
+              <span class="field-label">RELAÇÃO COM A VÍTIMA</span>
+              <span class="field-value">${s.relation_to_victim}</span>
+            </div>
+
+            <details class="depo-details">
+              <summary class="depo-summary">
+                <span class="depo-icon">▸</span> Depoimento inicial
+              </summary>
+              <blockquote class="depo-text">"${s.initial_statement}"</blockquote>
+            </details>
+          </div>
+
+          <div class="suspect-actions">
+            <a href="interrogation.html?id=${s.id}" class="btn-interrogate">
+              ${interrogated ? 'CONTINUAR' : 'INTERROGAR'}
+              <span class="btn-arrow">→</span>
+            </a>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  } catch (e) {
+    document.getElementById("suspects-list").style.display = "none";
+    document.getElementById("error-state").style.display = "flex";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadSuspects);
+</script>
+</body>
+</html>

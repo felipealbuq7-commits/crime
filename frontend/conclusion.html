@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conclusão — Interrogatório</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">INTERROGATÓRIO</span>
+      <span class="logo-sub">SISTEMA DE INVESTIGAÇÃO CRIMINAL</span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html"        class="nav-link">Dashboard</a>
+      <a href="suspects.html"     class="nav-link">Suspeitos</a>
+      <a href="evidence.html"     class="nav-link">Evidências</a>
+      <a href="timeline.html"     class="nav-link">Linha do Tempo</a>
+      <a href="conclusion.html"   class="nav-link">Conclusão</a>
+    </nav>
+  </header>
+
+  <main class="page-content">
+    <p class="page-title">// <span class="highlight">CONCLUSÃO</span> — ACUSAÇÃO FORMAL</p>
+
+    <!-- FORMULÁRIO DE ACUSAÇÃO -->
+    <div id="form-section">
+      <div class="panel" style="margin-bottom:1.5rem;">
+        <div class="panel-title">⚖ Formulário de Acusação</div>
+        <p style="color:var(--text-dim);font-size:0.88rem;margin-bottom:1.5rem;line-height:1.6;">
+          Com base na investigação, selecione o suspeito que você acredita ser o culpado,
+          descreva o motivo e selecione as evidências que sustentam sua acusação.
+        </p>
+
+        <!-- Suspeito acusado -->
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:0.82rem;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:0.5rem;">ACUSADO</label>
+          <div id="suspect-choices" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+        </div>
+
+        <!-- Motivo -->
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:0.82rem;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:0.5rem;">MOTIVO DECLARADO</label>
+          <textarea
+            id="motive-input"
+            rows="3"
+            placeholder="Descreva o motivo pelo qual este suspeito cometeu o crime..."
+            style="resize:vertical;"
+          ></textarea>
+        </div>
+
+        <!-- Evidências -->
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:0.82rem;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:0.5rem;">EVIDÊNCIAS DE SUPORTE (selecione todas que se aplicam)</label>
+          <div id="evidence-choices" style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem;"></div>
+        </div>
+
+        <button class="btn btn-red" onclick="submitConclusion()" style="width:100%;justify-content:center;padding:0.9rem;">
+          ▶ ENCERRAR INVESTIGAÇÃO E ACUSAR
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="result-section" style="display:none;">
+      <div class="panel" id="verdict-panel">
+        <div class="panel-title" id="verdict-label"></div>
+        <div id="verdict-content"></div>
+      </div>
+      <div style="margin-top:1rem;text-align:center;">
+        <button class="btn btn-ghost" onclick="resetForm()">↩ Nova tentativa</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="status-bar" id="status-bar"></footer>
+</div>
+
+<script src="app.js"></script>
+<script>
+let selectedSuspectId = null;
+let allEvidence = [];
+
+async function loadForm() {
+  const [suspects, evidence] = await Promise.all([getSuspects(), getEvidence()]);
+  allEvidence = evidence;
+
+  // Suspeitos
+  const suspectChoices = document.getElementById("suspect-choices");
+  suspectChoices.innerHTML = suspects.map(s => `
+    <div
+      class="suspect-choice"
+      data-id="${s.id}"
+      onclick="selectSuspect('${s.id}')"
+      style="
+        background:var(--bg-card);
+        border:1px solid var(--border);
+        border-radius:4px;
+        padding:0.9rem 1.1rem;
+        cursor:pointer;
+        display:flex;
+        align-items:center;
+        gap:1rem;
+        transition:border-color 0.2s;
+      "
+    >
+      <div style="width:12px;height:12px;border-radius:50%;border:2px solid var(--border-bright);flex-shrink:0;"></div>
+      <div>
+        <div style="font-weight:700;">${s.name}</div>
+        <div style="font-size:0.82rem;color:var(--text-secondary);">${s.job}</div>
+      </div>
+    </div>
+  `).join("");
+
+  // Evidências
+  const evidenceChoices = document.getElementById("evidence-choices");
+  evidenceChoices.innerHTML = evidence.map(ev => `
+    <label style="
+      display:flex;
+      align-items:flex-start;
+      gap:0.6rem;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:4px;
+      padding:0.7rem;
+      cursor:pointer;
+      font-size:0.82rem;
+    ">
+      <input type="checkbox" value="${ev.id}" style="margin-top:2px;accent-color:var(--blue-bright);">
+      <span>${ev.icon} ${ev.title}</span>
+    </label>
+  `).join("");
+}
+
+function selectSuspect(id) {
+  selectedSuspectId = id;
+  document.querySelectorAll(".suspect-choice").forEach(el => {
+    const isSelected = el.dataset.id === id;
+    el.style.borderColor = isSelected ? "var(--red)" : "var(--border)";
+    el.style.background = isSelected ? "rgba(204,34,34,0.1)" : "var(--bg-card)";
+    el.querySelector("div").style.background = isSelected ? "var(--red-bright)" : "transparent";
+    el.querySelector("div").style.borderColor = isSelected ? "var(--red-bright)" : "var(--border-bright)";
+  });
+}
+
+async function submitConclusion() {
+  if (!selectedSuspectId) {
+    alert("Selecione um suspeito antes de acusar.");
+    return;
+  }
+  const motive = document.getElementById("motive-input").value.trim();
+  if (!motive) {
+    alert("Descreva o motivo da acusação.");
+    return;
+  }
+  const evidenceIds = [...document.querySelectorAll("#evidence-choices input:checked")].map(c => c.value);
+  if (evidenceIds.length === 0) {
+    alert("Selecione ao menos uma evidência de suporte.");
+    return;
+  }
+
+  const result = await fetchJSON(`${API}/conclusion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      accused_id: selectedSuspectId,
+      motive,
+      evidence_ids: evidenceIds
+    })
+  });
+
+  showResult(result);
+}
+
+function showResult(r) {
+  document.getElementById("form-section").style.display = "none";
+  const section = document.getElementById("result-section");
+  section.style.display = "block";
+
+  const panel = document.getElementById("verdict-panel");
+  const label = document.getElementById("verdict-label");
+  const content = document.getElementById("verdict-content");
+
+  if (r.is_correct) {
+    panel.style.borderColor = "var(--accent-green)";
+    label.style.color = "var(--accent-green)";
+    label.textContent = "✓ ACUSAÇÃO CORRETA";
+    content.innerHTML = `
+      <div style="font-size:1.1rem;font-weight:700;color:var(--accent-green);margin-bottom:1rem;">
+        Você identificou o culpado: ${r.accused_name}
+      </div>
+      <div style="color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">${r.verdict}</div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:4px;padding:1rem;">
+        <div style="font-size:0.8rem;color:var(--text-dim);font-family:var(--font-mono);margin-bottom:0.5rem;">VERDADE DO CASO</div>
+        <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.6;">${r.true_motive}</p>
+      </div>
+      <div style="margin-top:1rem;font-size:0.85rem;color:var(--text-dim);">
+        Evidências relevantes usadas: ${r.evidence_score}/${r.max_evidence_score}
+      </div>
+    `;
+  } else {
+    panel.style.borderColor = "var(--red)";
+    label.style.color = "var(--red-bright)";
+    label.textContent = "✕ ACUSAÇÃO INCORRETA";
+    content.innerHTML = `
+      <div style="font-size:1.1rem;font-weight:700;color:var(--red-bright);margin-bottom:1rem;">
+        ${r.accused_name} não é o culpado.
+      </div>
+      <div style="color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">${r.verdict}</div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:4px;padding:1rem;">
+        <div style="font-size:0.8rem;color:var(--text-dim);font-family:var(--font-mono);margin-bottom:0.5rem;">VERDADE DO CASO</div>
+        <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.6;">${r.true_motive}</p>
+      </div>
+    `;
+  }
+}
+
+function resetForm() {
+  selectedSuspectId = null;
+  document.getElementById("result-section").style.display = "none";
+  document.getElementById("form-section").style.display = "block";
+  document.getElementById("motive-input").value = "";
+  document.querySelectorAll("#evidence-choices input").forEach(c => c.checked = false);
+}
+
+document.addEventListener("DOMContentLoaded", loadForm);
+</script>
+</body>
+</html>

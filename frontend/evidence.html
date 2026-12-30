@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evidências — Interrogatório</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">INTERROGATÓRIO</span>
+      <span class="logo-sub">SISTEMA DE INVESTIGAÇÃO CRIMINAL</span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html"        class="nav-link">Dashboard</a>
+      <a href="suspects.html"     class="nav-link">Suspeitos</a>
+      <a href="evidence.html"     class="nav-link">Evidências</a>
+      <a href="timeline.html"     class="nav-link">Linha do Tempo</a>
+      <a href="conclusion.html"   class="nav-link">Conclusão</a>
+    </nav>
+  </header>
+
+  <main class="page-content">
+    <p class="page-title">// <span class="highlight">CENTRAL DE EVIDÊNCIAS</span></p>
+
+    <!-- FILTRO POR CATEGORIA -->
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;" id="filter-bar">
+      <button class="btn btn-blue filter-btn active" data-cat="all">Todas</button>
+    </div>
+
+    <div id="evidence-grid" class="grid-3"></div>
+
+    <!-- MODAL DE DETALHE -->
+    <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;">
+      <div style="background:var(--bg-panel);border:1px solid var(--border-bright);border-radius:8px;max-width:600px;width:90%;padding:2rem;position:relative;">
+        <button onclick="closeModal()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--text-dim);font-size:1.2rem;cursor:pointer;">✕</button>
+        <div id="modal-icon" style="font-size:2rem;margin-bottom:0.5rem;"></div>
+        <div id="modal-category" class="badge badge-gray" style="margin-bottom:0.75rem;"></div>
+        <h2 id="modal-title" style="font-size:1.1rem;margin-bottom:1rem;"></h2>
+        <p id="modal-content" style="color:var(--text-secondary);line-height:1.7;font-size:0.95rem;"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="status-bar" id="status-bar"></footer>
+</div>
+
+<script src="app.js"></script>
+<script>
+let allEvidence = [];
+let activeCategory = "all";
+
+async function loadEvidence() {
+  allEvidence = await getEvidence();
+
+  // Categorias únicas
+  const categories = [...new Set(allEvidence.map(e => e.category))];
+  const filterBar = document.getElementById("filter-bar");
+  categories.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "btn btn-ghost filter-btn";
+    btn.dataset.cat = cat;
+    btn.textContent = cat;
+    btn.onclick = () => setFilter(cat);
+    filterBar.appendChild(btn);
+  });
+
+  renderGrid();
+}
+
+function setFilter(cat) {
+  activeCategory = cat;
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.className = b.dataset.cat === cat ? "btn btn-blue filter-btn active" : "btn btn-ghost filter-btn";
+  });
+  renderGrid();
+}
+
+function renderGrid() {
+  const filtered = activeCategory === "all"
+    ? allEvidence
+    : allEvidence.filter(e => e.category === activeCategory);
+
+  document.getElementById("evidence-grid").innerHTML = filtered.map(ev => `
+    <div
+      onclick="openModal('${ev.id}')"
+      style="background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:1.2rem;cursor:pointer;transition:border-color 0.2s;display:flex;flex-direction:column;gap:0.5rem;"
+      onmouseover="this.style.borderColor='var(--border-bright)'"
+      onmouseout="this.style.borderColor='var(--border)'"
+    >
+      <div style="font-size:1.5rem;">${ev.icon}</div>
+      <span class="badge badge-gray">${ev.category}</span>
+      <div style="font-weight:700;font-size:0.95rem;">${ev.title}</div>
+      <div style="font-size:0.82rem;color:var(--text-dim);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
+        ${ev.content}
+      </div>
+      <span style="font-size:0.75rem;color:var(--blue-bright);margin-top:auto;">Ver detalhes →</span>
+    </div>
+  `).join("");
+}
+
+async function openModal(id) {
+  // Marca como visualizada
+  const ev = await fetchJSON(`${API}/evidence/${id}`);
+  document.getElementById("modal-icon").textContent = ev.icon;
+  document.getElementById("modal-category").textContent = ev.category;
+  document.getElementById("modal-title").textContent = ev.title;
+  document.getElementById("modal-content").textContent = ev.content;
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+// Fecha modal ao clicar fora
+document.getElementById && document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+document.addEventListener("DOMContentLoaded", loadEvidence);
+</script>
+</body>
+</html>
