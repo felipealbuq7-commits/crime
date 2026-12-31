@@ -6,11 +6,13 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 import sqlite3
 import os
+import io
 from pathlib import Path
+from gtts import gTTS
 
 from case_data import CASE, SUSPECTS, EVIDENCE
 from ai_suspect import ask_suspect
@@ -77,6 +79,15 @@ class ConclusionRequest(BaseModel):
     evidence_ids: list[str]
 
 # ——— ROTAS API ————————————————————————————————————————————
+
+@app.get("/api/tts")
+def text_to_speech(text: str):
+    """Converte texto em áudio MP3 via gTTS."""
+    tts = gTTS(text=text, lang="pt", slow=False)
+    buf = io.BytesIO()
+    tts.write_to_fp(buf)
+    buf.seek(0)
+    return StreamingResponse(buf, media_type="audio/mpeg")
 
 @app.get("/api/case")
 def get_case():
