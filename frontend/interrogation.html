@@ -3,198 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interrogatório</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Interrogatorio</title>
+  <link rel="stylesheet" href="/style.css">
   <style>
-    .chat-wrap {
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 180px);
-    }
-    .chat-header {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1rem;
-    }
-    .suspect-avatar {
-      width: 56px; height: 56px;
-      border-radius: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-title);
-      font-size: 1.1rem;
-      color: var(--text-dim);
-      flex-shrink: 0;
-    }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      padding: 0.5rem 0;
-    }
-    .msg {
-      max-width: 75%;
-      padding: 0.75rem 1rem;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-    .msg-user {
-      align-self: flex-end;
-      background: rgba(26,79,255,0.15);
-      border: 1px solid var(--blue);
-      color: var(--text-primary);
-    }
-    .msg-suspect {
-      align-self: flex-start;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-    }
-    .msg-label {
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      margin-bottom: 0.25rem;
-      font-family: var(--font-mono);
-    }
-    .msg-evidence-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 0.1rem 0.4rem;
-      background: rgba(255,204,0,0.15);
-      border: 1px solid var(--accent-yellow);
-      color: var(--accent-yellow);
-      border-radius: 3px;
-      margin-bottom: 0.4rem;
-    }
-    .chat-footer {
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-    .evidence-selector {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .input-row {
-      display: flex;
-      gap: 0.5rem;
-    }
-    .input-row input {
-      flex: 1;
-    }
-    .typing-indicator {
-      display: none;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--text-dim);
-      font-size: 0.85rem;
-      font-family: var(--font-mono);
-      padding: 0.5rem;
-    }
-    .typing-dots span {
-      display: inline-block;
-      width: 6px; height: 6px;
-      background: var(--blue-bright);
-      border-radius: 50%;
-      margin: 0 1px;
-      animation: bounce 1.2s infinite ease-in-out;
-    }
-    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce {
-      0%,80%,100% { transform: translateY(0); }
-      40%         { transform: translateY(-6px); }
-    }
+    .chat-wrap { display:flex; flex-direction:column; height:calc(100vh - 180px); }
+    .chat-header { display:flex; align-items:center; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--line); margin-bottom:1rem; }
+    .suspect-avatar-sm { width:56px; height:56px; border-radius:5px; background:var(--surface-3); border:1px solid var(--line-2); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:1rem; font-weight:700; color:var(--gray); flex-shrink:0; }
+    .chat-messages { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:1rem; padding:0.5rem 0; }
+    .msg { max-width:75%; padding:0.75rem 1rem; border-radius:5px; font-size:0.93rem; line-height:1.6; }
+    .msg-user { align-self:flex-end; background:rgba(26,86,219,0.15); border:1px solid var(--blue); color:var(--white); }
+    .msg-suspect { align-self:flex-start; background:var(--surface-2); border:1px solid var(--line); color:var(--gray); }
+    .msg-label { font-size:0.68rem; color:var(--gray-2); margin-bottom:0.25rem; font-family:var(--mono); }
+    .msg-evidence-tag { display:inline-block; font-size:0.68rem; padding:0.1rem 0.4rem; background:rgba(243,156,18,0.15); border:1px solid var(--yellow); color:var(--yellow); border-radius:2px; margin-bottom:0.4rem; }
+    .chat-footer { padding-top:1rem; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:0.6rem; }
+    .evidence-selector { display:flex; align-items:center; gap:0.5rem; }
+    .input-row { display:flex; gap:0.5rem; }
+    .input-row input { flex:1; }
+    .typing-indicator { display:none; align-items:center; gap:0.5rem; color:var(--gray-2); font-size:0.82rem; font-family:var(--mono); padding:0.5rem; }
+    .typing-dots span { display:inline-block; width:5px; height:5px; background:var(--blue-2); border-radius:50%; margin:0 1px; animation:bounce 1.2s infinite ease-in-out; }
+    .typing-dots span:nth-child(2) { animation-delay:0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay:0.4s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
   </style>
 </head>
 <body>
 <div class="app-wrapper">
 
   <header class="site-header">
-    <a href="index.html" class="site-logo">
-      <span class="logo-mark">◈</span>
-      <span class="logo-text">INTERROGATÓRIO</span>
-      <span class="logo-sub">SISTEMA DE INVESTIGAÇÃO CRIMINAL</span>
+    <a href="/" class="site-logo">
+      <span class="logo-mark">&#9672;</span>
+      <span class="logo-text">INTERROGATORIO</span>
+      <span class="logo-sub">SISTEMA DE INVESTIGACAO CRIMINAL</span>
     </a>
     <nav class="site-nav">
-      <a href="index.html"        class="nav-link">Dashboard</a>
-      <a href="suspects.html"     class="nav-link">Suspeitos</a>
-      <a href="evidence.html"     class="nav-link">Evidências</a>
-      <a href="timeline.html"     class="nav-link">Linha do Tempo</a>
-      <a href="conclusion.html"   class="nav-link">Conclusão</a>
+      <a href="/"                   class="nav-link">Dashboard</a>
+      <a href="/suspects.html"      class="nav-link">Suspeitos</a>
+      <a href="/evidence.html"      class="nav-link">Evidencias</a>
+      <a href="/timeline.html"      class="nav-link">Linha do Tempo</a>
+      <a href="/conclusion.html"    class="nav-link">Conclusao</a>
     </nav>
   </header>
 
   <main class="page-content" style="padding-bottom:0;">
     <div class="chat-wrap panel">
 
-      <!-- CABEÇALHO DO SUSPEITO -->
       <div class="chat-header">
-        <div class="suspect-avatar" id="suspect-avatar">?</div>
+        <div class="suspect-avatar-sm" id="suspect-avatar">?</div>
         <div>
           <div style="font-size:1.1rem;font-weight:700;" id="suspect-name">Carregando...</div>
-          <div style="font-size:0.82rem;color:var(--text-secondary);" id="suspect-job"></div>
+          <div style="font-size:0.82rem;color:var(--gray);" id="suspect-job"></div>
         </div>
-        <div style="margin-left:auto;display:flex;gap:0.5rem;">
-          <span class="badge badge-red" id="interrogation-label">SALA DE INTERROGATÓRIO</span>
-          <button class="btn btn-ghost" onclick="resetConversation()" style="font-size:0.75rem;padding:0.3rem 0.8rem;">
-            ↺ Reiniciar
-          </button>
-          <a href="suspects.html" class="btn btn-ghost" style="font-size:0.75rem;padding:0.3rem 0.8rem;">
-            ← Voltar
-          </a>
+        <div style="margin-left:auto;display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <span class="badge badge-red">SALA DE INTERROGATORIO</span>
+          <button class="btn btn-ghost" onclick="resetConversation()" style="font-size:0.72rem;padding:0.3rem 0.7rem;">&#8635; Reiniciar</button>
+          <a href="/suspects.html" class="btn btn-ghost" style="font-size:0.72rem;padding:0.3rem 0.7rem;">&#8592; Voltar</a>
         </div>
       </div>
 
-      <!-- MENSAGENS -->
       <div class="chat-messages" id="chat-messages"></div>
 
-      <!-- INDICADOR DE DIGITAÇÃO -->
       <div class="typing-indicator" id="typing">
-        <div class="typing-dots">
-          <span></span><span></span><span></span>
-        </div>
-        <span id="typing-name">suspeito</span> está respondendo...
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <span id="typing-name">suspeito</span> esta respondendo...
       </div>
 
-      <!-- RODAPÉ / INPUT -->
       <div class="chat-footer">
-        <!-- Seletor de evidência -->
         <div class="evidence-selector">
-          <span style="font-size:0.8rem;color:var(--text-dim);font-family:var(--font-mono);white-space:nowrap;">
-            📎 Apresentar evidência:
+          <span style="font-size:0.75rem;color:var(--gray-2);font-family:var(--mono);white-space:nowrap;">
+            Apresentar evidencia:
           </span>
           <select id="evidence-select" style="font-size:0.82rem;">
             <option value="">Nenhuma</option>
           </select>
         </div>
-        <!-- Input de pergunta -->
         <div class="input-row">
-          <input
-            type="text"
-            id="question-input"
-            placeholder="Digite sua pergunta..."
-            onkeydown="if(event.key==='Enter') sendQuestion()"
-          >
-          <button class="btn btn-ghost" onclick="toggleMic()" id="mic-btn" title="Falar pergunta">
-            🎤
-          </button>
-          <button class="btn btn-red" onclick="sendQuestion()" id="send-btn">
-            Enviar
-          </button>
+          <input type="text" id="question-input" placeholder="Digite sua pergunta..." onkeydown="if(event.key==='Enter') sendQuestion()">
+          <button class="btn btn-ghost" onclick="toggleMic()" id="mic-btn" title="Falar pergunta" style="font-size:1rem;padding:0.55rem 0.8rem;">&#127908;</button>
+          <button class="btn btn-red" onclick="sendQuestion()" id="send-btn">Enviar</button>
         </div>
-        <div id="mic-status" style="font-size:0.75rem;color:var(--gray);font-family:var(--mono);display:none;">
-          🔴 Ouvindo... clique no microfone para parar
+        <div id="mic-status" style="font-size:0.72rem;color:var(--red-2);font-family:var(--mono);display:none;">
+          OUVINDO... clique no microfone para parar
         </div>
       </div>
 
@@ -204,78 +92,67 @@
   <footer class="status-bar" id="status-bar"></footer>
 </div>
 
-<script src="app.js"></script>
+<script src="/app.js"></script>
 <script>
 let suspectId = null;
 let suspectName = "";
 let recognition = null;
 let isListening = false;
 
-// ——— MICROFONE (Web Speech API) ———————————————————————
+// ——— MICROFONE ——————————————————————————————————————————
 function toggleMic() {
   if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-    alert("Seu navegador não suporta reconhecimento de voz. Use o Chrome.");
+    alert("Seu navegador nao suporta microfone. Use o Chrome.");
     return;
   }
+  if (isListening) { recognition.stop(); return; }
 
-  if (isListening) {
-    recognition.stop();
-    return;
-  }
-
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  recognition = new SpeechRecognition();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
   recognition.lang = "pt-BR";
   recognition.continuous = false;
   recognition.interimResults = false;
 
   recognition.onstart = () => {
     isListening = true;
-    document.getElementById("mic-btn").textContent = "⏹";
+    document.getElementById("mic-btn").textContent = "&#9209;";
     document.getElementById("mic-status").style.display = "block";
   };
-
   recognition.onresult = (e) => {
-    const text = e.results[0][0].transcript;
-    document.getElementById("question-input").value = text;
+    document.getElementById("question-input").value = e.results[0][0].transcript;
   };
-
   recognition.onend = () => {
     isListening = false;
-    document.getElementById("mic-btn").textContent = "🎤";
+    document.getElementById("mic-btn").innerHTML = "&#127908;";
     document.getElementById("mic-status").style.display = "none";
   };
-
   recognition.start();
 }
 
-// ——— ÁUDIO DA RESPOSTA (gTTS) ————————————————————————
+// ——— AUDIO DA RESPOSTA (gTTS) ————————————————————————————
 async function playResponse(text) {
   try {
     const url = `${API}/tts?text=${encodeURIComponent(text)}`;
     const audio = new Audio(url);
     audio.play();
-  } catch (e) {
-    console.warn("Erro ao tocar áudio:", e);
-  }
+  } catch (e) { console.warn("Audio indisponivel:", e); }
 }
 
+// ——— INIT ————————————————————————————————————————————————
 async function init() {
   const params = new URLSearchParams(window.location.search);
   suspectId = params.get("id");
-  if (!suspectId) { window.location.href = "suspects.html"; return; }
+  if (!suspectId) { window.location.href = "/suspects.html"; return; }
 
-  // Carrega dados do suspeito
   const s = await fetchJSON(`${API}/suspects/${suspectId}`);
   suspectName = s.name;
-  const initials = s.name.split(" ").map(n => n[0]).join("").slice(0,2);
+  const initials = s.name.split(" ").map(n => n[0]).join("").slice(0, 2);
   document.getElementById("suspect-avatar").textContent = initials;
   document.getElementById("suspect-name").textContent = s.name;
-  document.getElementById("suspect-job").textContent = `${s.age} anos · ${s.job}`;
+  document.getElementById("suspect-job").textContent = `${s.age} anos - ${s.job}`;
   document.getElementById("typing-name").textContent = s.name.split(" ")[0];
   document.title = `Interrogando ${s.name}`;
 
-  // Carrega evidências no seletor
   const evidence = await getEvidence();
   const sel = document.getElementById("evidence-select");
   evidence.forEach(ev => {
@@ -285,12 +162,9 @@ async function init() {
     sel.appendChild(opt);
   });
 
-  // Carrega histórico
   const { history } = await fetchJSON(`${API}/interrogation/${suspectId}/history`);
   if (history.length === 0) {
-    // Depoimento inicial
-    const s2 = await fetchJSON(`${API}/suspects/${suspectId}`);
-    addMessage("suspect", s2.initial_statement);
+    addMessage("suspect", s.initial_statement);
   } else {
     history.forEach(m => addMessage(m.role === "user" ? "user" : "suspect", m.content));
   }
@@ -299,9 +173,7 @@ async function init() {
 function addMessage(role, text, evidenceUsed = false) {
   const container = document.getElementById("chat-messages");
   const wrap = document.createElement("div");
-  wrap.style.display = "flex";
-  wrap.style.flexDirection = "column";
-  wrap.style.alignItems = role === "user" ? "flex-end" : "flex-start";
+  wrap.style.cssText = `display:flex;flex-direction:column;align-items:${role === "user" ? "flex-end" : "flex-start"}`;
 
   const label = document.createElement("div");
   label.className = "msg-label";
@@ -311,7 +183,7 @@ function addMessage(role, text, evidenceUsed = false) {
   if (evidenceUsed && role === "user") {
     const tag = document.createElement("div");
     tag.className = "msg-evidence-tag";
-    tag.textContent = "⚠ EVIDÊNCIA APRESENTADA";
+    tag.textContent = "EVIDENCIA APRESENTADA";
     wrap.appendChild(tag);
   }
 
@@ -331,14 +203,10 @@ async function sendQuestion() {
   if (!question) return;
 
   const evidenceId = evidenceSelect.value || null;
-  const evidenceUsed = !!evidenceId;
-
-  // Exibe a pergunta
-  addMessage("user", question, evidenceUsed);
+  addMessage("user", question, !!evidenceId);
   input.value = "";
   evidenceSelect.value = "";
 
-  // Desabilita envio
   document.getElementById("send-btn").disabled = true;
   document.getElementById("typing").style.display = "flex";
 
@@ -359,7 +227,7 @@ async function sendQuestion() {
 }
 
 async function resetConversation() {
-  if (!confirm(`Deseja reiniciar o interrogatório com ${suspectName}?`)) return;
+  if (!confirm(`Reiniciar interrogatorio com ${suspectName}?`)) return;
   await fetch(`${API}/interrogation/${suspectId}/reset`, { method: "DELETE" });
   document.getElementById("chat-messages").innerHTML = "";
   suspectName = "";

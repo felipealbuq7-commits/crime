@@ -246,13 +246,19 @@ def get_progress():
         "total_evidence": len(EVIDENCE),
     }
 
-# ——— FRONTEND — deve vir DEPOIS de todas as rotas /api/ ——
-# Serve index.html na raiz
+# ——— FRONTEND ————————————————————————————————————————————
 @app.get("/")
 def serve_index():
     return FileResponse(str(FRONTEND_DIR / "index.html"))
 
-# Serve qualquer .html pelo nome
+@app.get("/style.css")
+def serve_css():
+    return FileResponse(str(FRONTEND_DIR / "style.css"), media_type="text/css")
+
+@app.get("/app.js")
+def serve_js():
+    return FileResponse(str(FRONTEND_DIR / "app.js"), media_type="application/javascript")
+
 @app.get("/{page}.html")
 def serve_page(page: str):
     f = FRONTEND_DIR / f"{page}.html"
@@ -260,5 +266,4 @@ def serve_page(page: str):
         return FileResponse(str(f))
     raise HTTPException(status_code=404)
 
-# Serve CSS, JS e outros arquivos estáticos
-app.mount("/", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
